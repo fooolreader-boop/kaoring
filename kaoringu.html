@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>かおりんぐ</title>
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="かおりんぐ">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#1a4a7a">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@300;400;500;700&family=Kaisei+Decol:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue-deep: #1a4a7a;
+    --blue-mid: #2e6eb5;
+    --blue-light: #5b9bd5;
+    --blue-soft: #a8c8f0;
+    --blue-pale: #d6eaf8;
+    --blue-mist: #eaf4fd;
+    --accent-lemon: #f7e04a;
+    --accent-lavender: #b39ddb;
+    --accent-lavender-light: #d9c9f0;
+    --accent-mint: #80deea;
+    --white: #ffffff;
+    --text-dark: #1a2f4a;
+    --text-mid: #3a5a7a;
+    --text-light: #6a8faa;
+    --shadow: 0 4px 20px rgba(26,74,122,0.13);
+    --shadow-hover: 0 8px 32px rgba(26,74,122,0.22);
+    --radius: 18px;
+    --radius-sm: 10px;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    background: linear-gradient(145deg, #c8e0f8 0%, #ddeeff 40%, #e8d5f5 100%);
+    min-height: 100vh;
+    color: var(--text-dark);
+    overflow-x: hidden;
+  }
+
+  /* ===== FLOATING DECORATIONS ===== */
+  .deco-layer {
+    position: fixed;
+    top:0; left:0; width:100%; height:100%;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .deco {
+    position: absolute;
+    opacity: 0.18;
+    font-size: 2rem;
+    animation: floatDeco linear infinite;
+    user-select: none;
+  }
+  @keyframes floatDeco {
+    0%   { transform: translateY(0) rotate(0deg); opacity:0.10; }
+    50%  { opacity: 0.22; }
+    100% { transform: translateY(-30px) rotate(20deg); opacity:0.10; }
+  }
+
+  /* ===== SCREENS ===== */
+  .screen {
+    display: none;
+    min-height: 100vh;
+    position: relative;
+    z-index: 1;
+    animation: fadeIn 0.45s cubic-bezier(.4,0,.2,1);
+  }
+  .screen.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity:0; transform: translateY(16px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+
+  /* ===== HEADER ===== */
+  .app-header {
+    background: linear-gradient(110deg, var(--blue-deep) 0%, var(--blue-mid) 60%, var(--accent-lavender) 100%);
+    padding: 18px 24px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 3px 18px rgba(26,74,122,0.25);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .app-logo {
+    font-family: 'Kaisei Decol', serif;
+    font-size: 1.7rem;
+    color: var(--white);
+    letter-spacing: 0.1em;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .app-logo span { font-size: 1.5rem; }
+  .app-tagline {
+    font-size: 0.72rem;
+    color: var(--blue-soft);
+    letter-spacing: 0.08em;
+    margin-top: 2px;
+  }
+  .nav-btns {
+    display: flex;
+    gap: 8px;
+  }
+  .nav-btn {
+    background: rgba(255,255,255,0.18);
+    border: 1.5px solid rgba(255,255,255,0.35);
+    color: var(--white);
+    border-radius: 50px;
+    padding: 6px 16px;
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: all 0.22s;
+    backdrop-filter: blur(6px);
+  }
+  .nav-btn:hover, .nav-btn.active-nav {
+    background: rgba(255,255,255,0.32);
+    border-color: rgba(255,255,255,0.7);
+    transform: translateY(-1px);
+    box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+  }
+
+  /* ===== CONTAINER ===== */
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 28px 20px 40px;
+  }
+
+  /* ===== SECTION TITLE ===== */
+  .section-title {
+    font-family: 'Kaisei Decol', serif;
+    font-size: 1.3rem;
+    color: var(--blue-deep);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-sub {
+    font-size: 0.8rem;
+    color: var(--text-light);
+    margin-bottom: 22px;
+  }
+
+  /* ===========================
+     SCREEN 1 — SCHEDULE
+  =========================== */
+  .month-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    margin-bottom: 22px;
+  }
+  .month-btn {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: none;
+    background: var(--blue-mid);
+    color: var(--white);
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .month-btn:hover { background: var(--blue-deep); transform: scale(1.1); }
+  .month-label {
+    font-family: 'Kaisei Decol', serif;
+    font-size: 1.25rem;
+    color: var(--blue-deep);
+    min-width: 130px;
+    text-align: center;
+  }
+
+  .calendar-card {
+    background: rgba(255,255,255,0.82);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 22px 18px;
+    backdrop-filter: blur(10px);
+    border: 1.5px solid rgba(255,255,255,0.6);
+  }
+  .cal-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    margin-bottom: 8px;
+  }
+  .cal-weekday {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--blue-mid);
+    padding: 4px 0;
+    letter-spacing: 0.05em;
+  }
+  .cal-weekday:first-child { color: #e05a6b; }
+  .cal-weekday:last-child  { color: var(--blue-mid); }
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+  }
+  .cal-day {
+    aspect-ratio: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 0.92rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    border: 2px solid transparent;
+    gap: 2px;
+  }
+  .cal-day:hover:not(.empty) {
+    background: var(--blue-pale);
+    border-color: var(--blue-soft);
+    transform: scale(1.08);
+  }
+  .cal-day.today {
+    background: linear-gradient(135deg, var(--blue-mid), var(--blue-light));
+    color: var(--white);
+    font-weight: 700;
+    box-shadow: 0 3px 12px rgba(46,110,181,0.35);
+  }
+  .cal-day.has-record {
+    background: linear-gradient(135deg, var(--accent-lavender-light), var(--blue-pale));
+    border-color: var(--accent-lavender);
+  }
+  .cal-day.has-record .record-dot {
+    width: 6px; height: 6px;
+    background: var(--accent-lavender);
+    border-radius: 50%;
+    position: absolute;
+    bottom: 3px;
+  }
+  .cal-day .day-emoji {
+    font-size: 0.6rem;
+    line-height: 1;
+  }
+  .cal-day.sunday { color: #e05a6b; }
+  .cal-day.empty  { cursor: default; }
+
+  .legend {
+    display: flex;
+    gap: 18px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.76rem;
+    color: var(--text-light);
+  }
+  .legend-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+  }
+  .legend-dot.today-dot { background: var(--blue-mid); }
+  .legend-dot.record-dot-l {
+    background: var(--accent-lavender);
+    border: 2px solid var(--accent-lavender);
+  }
+
+  .quick-add-btn {
+    width: 100%;
+    margin-top: 20px;
+    padding: 15px;
+    background: linear-gradient(110deg, var(--blue-mid), var(--blue-light));
+    border: none;
+    border-radius: var(--radius);
+    color: var(--white);
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.25s;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    letter-spacing: 0.05em;
+  }
+  .quick-add-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-hover);
+    background: linear-gradient(110deg, var(--blue-deep), var(--blue-mid));
+  }
+
+  /* ===========================
+     SCREEN 2 — RECORD
+  =========================== */
+  .record-date-banner {
+    background: linear-gradient(110deg, var(--blue-pale), var(--accent-lavender-light));
+    border-radius: var(--radius);
+    padding: 14px 20px;
+    margin-bottom: 22px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 1.5px solid rgba(179,157,219,0.4);
+  }
+  .record-date-banner .date-icon { font-size: 1.8rem; }
+  .record-date-banner .date-text {
+    font-family: 'Kaisei Decol', serif;
+    font-size: 1.1rem;
+    color: var(--blue-deep);
+  }
+  .record-date-banner .date-sub {
+    font-size: 0.75rem;
+    color: var(--text-light);
+    margin-top: 2px;
+  }
+
+  .record-card {
+    background: rgba(255,255,255,0.85);
+    border-radius: var(--radius);
+    padding: 24px 22px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(10px);
+    border: 1.5px solid rgba(255,255,255,0.6);
+  }
+  .record-card-title {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--blue-mid);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    letter-spacing: 0.04em;
+  }
+
+  /* Scent sliders */
+  .scent-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .scent-icon { font-size: 1.3rem; width: 28px; text-align: center; }
+  .scent-name {
+    width: 70px;
+    font-size: 0.82rem;
+    color: var(--text-mid);
+    font-weight: 500;
+  }
+  .scent-slider {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 8px;
+    border-radius: 4px;
+    outline: none;
+    cursor: pointer;
+    transition: height 0.15s;
+  }
+  .scent-slider:hover { height: 10px; }
+  .scent-slider.lemon {
+    background: linear-gradient(to right, var(--accent-lemon) 0%, #f0c800 100%);
+  }
+  .scent-slider.lavender {
+    background: linear-gradient(to right, var(--accent-lavender-light) 0%, var(--accent-lavender) 100%);
+  }
+  .scent-slider.mint {
+    background: linear-gradient(to right, #b2f0e8 0%, var(--accent-mint) 100%);
+  }
+  .scent-slider.rose {
+    background: linear-gradient(to right, #ffd6e0 0%, #ff8fab 100%);
+  }
+  .scent-slider.eucalyptus {
+    background: linear-gradient(to right, #d0f0c0 0%, #66bb6a 100%);
+  }
+  .scent-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--white);
+    border: 3px solid var(--blue-mid);
+    box-shadow: 0 2px 8px rgba(46,110,181,0.25);
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .scent-slider::-webkit-slider-thumb:hover { transform: scale(1.2); }
+  .scent-val {
+    width: 36px;
+    text-align: right;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--blue-deep);
+  }
+
+  .ratio-display {
+    background: var(--blue-mist);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    margin-top: 8px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .ratio-bar-wrap {
+    flex: 1;
+    height: 16px;
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    min-width: 200px;
+  }
+  .ratio-seg {
+    height: 100%;
+    transition: width 0.3s ease;
+  }
+  .ratio-label {
+    font-size: 0.72rem;
+    color: var(--text-light);
+  }
+
+  /* Intensity */
+  .intensity-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .intensity-btn {
+    flex: 1;
+    min-width: 60px;
+    padding: 10px 8px;
+    border: 2px solid var(--blue-soft);
+    border-radius: var(--radius-sm);
+    background: var(--white);
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 0.82rem;
+    color: var(--text-mid);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    line-height: 1.4;
+  }
+  .intensity-btn:hover { border-color: var(--blue-mid); background: var(--blue-pale); }
+  .intensity-btn.selected {
+    background: linear-gradient(135deg, var(--blue-mid), var(--blue-light));
+    border-color: var(--blue-mid);
+    color: var(--white);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(46,110,181,0.28);
+  }
+
+  /* Stress */
+  .stress-faces {
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
+  }
+  .stress-btn {
+    flex: 1;
+    padding: 12px 6px 8px;
+    border: 2px solid var(--blue-soft);
+    border-radius: var(--radius-sm);
+    background: var(--white);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    font-family: 'Zen Maru Gothic', sans-serif;
+    color: var(--text-mid);
+  }
+  .stress-btn .face { font-size: 1.8rem; }
+  .stress-btn .face-label { font-size: 0.68rem; margin-top: 4px; color: var(--text-light); }
+  .stress-btn:hover { border-color: var(--blue-mid); transform: translateY(-2px); }
+  .stress-btn.selected {
+    border-color: var(--accent-lavender);
+    background: linear-gradient(135deg, var(--accent-lavender-light), var(--blue-pale));
+    transform: translateY(-3px);
+    box-shadow: 0 4px 14px rgba(179,157,219,0.35);
+  }
+
+  /* Memo */
+  .memo-input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--blue-soft);
+    border-radius: var(--radius-sm);
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 0.9rem;
+    color: var(--text-dark);
+    resize: vertical;
+    min-height: 80px;
+    background: rgba(255,255,255,0.8);
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  .memo-input:focus { border-color: var(--blue-mid); box-shadow: 0 0 0 3px rgba(46,110,181,0.12); }
+
+  /* Save button */
+  .save-btn {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(110deg, var(--blue-deep), var(--blue-mid), var(--accent-lavender));
+    border: none;
+    border-radius: var(--radius);
+    color: var(--white);
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.25s;
+    box-shadow: var(--shadow);
+    letter-spacing: 0.08em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .save-btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); filter: brightness(1.08); }
+  .save-btn:active { transform: translateY(0); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(60px);
+    background: var(--blue-deep);
+    color: var(--white);
+    padding: 12px 28px;
+    border-radius: 50px;
+    font-size: 0.88rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.22);
+    z-index: 999;
+    transition: transform 0.35s cubic-bezier(.4,0,.2,1);
+    pointer-events: none;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ===========================
+     SCREEN 3 — HISTORY
+  =========================== */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: rgba(255,255,255,0.82);
+    border-radius: var(--radius);
+    padding: 18px 14px;
+    text-align: center;
+    box-shadow: var(--shadow);
+    border: 1.5px solid rgba(255,255,255,0.6);
+    backdrop-filter: blur(8px);
+  }
+  .stat-icon { font-size: 1.8rem; margin-bottom: 6px; }
+  .stat-val {
+    font-family: 'Kaisei Decol', serif;
+    font-size: 1.7rem;
+    color: var(--blue-deep);
+    font-weight: 700;
+  }
+  .stat-name { font-size: 0.72rem; color: var(--text-light); margin-top: 3px; }
+
+  .chart-card {
+    background: rgba(255,255,255,0.85);
+    border-radius: var(--radius);
+    padding: 22px 20px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(10px);
+    border: 1.5px solid rgba(255,255,255,0.6);
+  }
+  .chart-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--blue-mid);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  /* Line chart (SVG) */
+  .svg-chart { width: 100%; overflow: visible; }
+
+  /* Bar chart */
+  .bar-group { margin-bottom: 12px; }
+  .bar-label-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .bar-icon { font-size: 1rem; }
+  .bar-name { font-size: 0.8rem; color: var(--text-mid); width: 65px; }
+  .bar-pct { font-size: 0.8rem; font-weight: 700; color: var(--blue-deep); margin-left: auto; }
+  .bar-track {
+    height: 12px;
+    background: var(--blue-mist);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 6px;
+    transition: width 0.6s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* History list */
+  .history-list { display: flex; flex-direction: column; gap: 12px; }
+  .history-item {
+    background: rgba(255,255,255,0.82);
+    border-radius: var(--radius-sm);
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 2px 10px rgba(26,74,122,0.09);
+    border: 1.5px solid rgba(255,255,255,0.55);
+    transition: transform 0.18s, box-shadow 0.18s;
+  }
+  .history-item:hover { transform: translateX(4px); box-shadow: var(--shadow); }
+  .history-date-badge {
+    background: linear-gradient(135deg, var(--blue-mid), var(--blue-light));
+    color: var(--white);
+    border-radius: 8px;
+    padding: 6px 10px;
+    text-align: center;
+    min-width: 48px;
+    flex-shrink: 0;
+  }
+  .history-date-badge .h-month { font-size: 0.65rem; }
+  .history-date-badge .h-day { font-size: 1.25rem; font-weight: 700; font-family: 'Kaisei Decol', serif; }
+  .history-info { flex: 1; }
+  .history-scents {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+  }
+  .scent-tag {
+    font-size: 0.7rem;
+    padding: 2px 8px;
+    border-radius: 50px;
+    font-weight: 500;
+  }
+  .history-meta {
+    display: flex;
+    gap: 10px;
+    font-size: 0.73rem;
+    color: var(--text-light);
+    align-items: center;
+  }
+  .stress-indicator { font-size: 1.1rem; }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    color: var(--text-light);
+  }
+  .empty-state .empty-icon { font-size: 3rem; margin-bottom: 12px; }
+  .empty-state p { font-size: 0.88rem; line-height: 1.7; }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 500px) {
+    .stats-grid { grid-template-columns: repeat(3,1fr); gap:8px; }
+    .stat-val { font-size: 1.3rem; }
+    .stress-faces { gap:4px; }
+    .stress-btn .face { font-size: 1.4rem; }
+    .app-logo { font-size: 1.3rem; }
+    .nav-btn { padding: 5px 10px; font-size: 0.72rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- FLOATING DECORATIONS -->
+<div class="deco-layer" id="decoLayer"></div>
+
+<!-- ==================== SCREEN 1: SCHEDULE ==================== -->
+<div id="screen1" class="screen active">
+  <header class="app-header">
+    <div>
+      <div class="app-logo"><span>🌸</span>かおりんぐ</div>
+      <div class="app-tagline">あなただけの香りで、心をほぐす</div>
+    </div>
+    <div class="nav-btns">
+      <button class="nav-btn active-nav" onclick="goTo(1)">🗓 スケジュール</button>
+      <button class="nav-btn" onclick="goTo(3)">📊 これまでの記録</button>
+    </div>
+  </header>
+  <div class="container">
+    <div class="section-title">🗓 スケジュール</div>
+    <div class="section-sub">日付をタップして香りを記録しましょう ✨</div>
+    <div class="month-nav">
+      <button class="month-btn" onclick="changeMonth(-1)">&#8249;</button>
+      <div class="month-label" id="monthLabel"></div>
+      <button class="month-btn" onclick="changeMonth(1)">&#8250;</button>
+    </div>
+    <div class="calendar-card">
+      <div class="cal-weekdays">
+        <div class="cal-weekday">日</div>
+        <div class="cal-weekday">月</div>
+        <div class="cal-weekday">火</div>
+        <div class="cal-weekday">水</div>
+        <div class="cal-weekday">木</div>
+        <div class="cal-weekday">金</div>
+        <div class="cal-weekday">土</div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot today-dot"></div>今日</div>
+        <div class="legend-item"><div class="legend-dot record-dot-l"></div>記録あり</div>
+      </div>
+    </div>
+    <button class="quick-add-btn" onclick="openRecord(null)">
+      <span>🌿</span> 今日の香りを記録する
+    </button>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 2: RECORD ==================== -->
+<div id="screen2" class="screen">
+  <header class="app-header">
+    <div>
+      <div class="app-logo"><span>🌿</span>かおりんぐ</div>
+      <div class="app-tagline">今日の香りを記録する</div>
+    </div>
+    <div class="nav-btns">
+      <button class="nav-btn" onclick="goTo(1)">🗓 スケジュール</button>
+      <button class="nav-btn" onclick="goTo(3)">📊 これまでの記録</button>
+    </div>
+  </header>
+  <div class="container">
+    <div class="record-date-banner">
+      <div class="date-icon">🌼</div>
+      <div>
+        <div class="date-text" id="recordDateLabel">2025年1月1日（水）</div>
+        <div class="date-sub">この日の香りとストレス緩和を記録します</div>
+      </div>
+    </div>
+
+    <!-- Scent Mix -->
+    <div class="record-card">
+      <div class="record-card-title">🍋 においの混合割合</div>
+      <div class="scent-row">
+        <div class="scent-icon">🍋</div>
+        <div class="scent-name">レモン</div>
+        <input type="range" class="scent-slider lemon" min="0" max="100" value="30" id="sl-lemon" oninput="updateScents()">
+        <div class="scent-val" id="sv-lemon">30</div>
+      </div>
+      <div class="scent-row">
+        <div class="scent-icon">💜</div>
+        <div class="scent-name">ラベンダー</div>
+        <input type="range" class="scent-slider lavender" min="0" max="100" value="25" id="sl-lavender" oninput="updateScents()">
+        <div class="scent-val" id="sv-lavender">25</div>
+      </div>
+      <div class="scent-row">
+        <div class="scent-icon">🌿</div>
+        <div class="scent-name">ミント</div>
+        <input type="range" class="scent-slider mint" min="0" max="100" value="20" id="sl-mint" oninput="updateScents()">
+        <div class="scent-val" id="sv-mint">20</div>
+      </div>
+      <div class="scent-row">
+        <div class="scent-icon">🌹</div>
+        <div class="scent-name">ローズ</div>
+        <input type="range" class="scent-slider rose" min="0" max="100" value="15" id="sl-rose" oninput="updateScents()">
+        <div class="scent-val" id="sv-rose">15</div>
+      </div>
+      <div class="scent-row">
+        <div class="scent-icon">🌲</div>
+        <div class="scent-name">ユーカリ</div>
+        <input type="range" class="scent-slider eucalyptus" min="0" max="100" value="10" id="sl-eucalyptus" oninput="updateScents()">
+        <div class="scent-val" id="sv-eucalyptus">10</div>
+      </div>
+      <div class="ratio-display">
+        <div class="ratio-label">混合比率</div>
+        <div class="ratio-bar-wrap" id="ratioBar"></div>
+      </div>
+    </div>
+
+    <!-- Intensity -->
+    <div class="record-card">
+      <div class="record-card-title">💨 噴霧の強度</div>
+      <div class="intensity-row" id="intensityBtns">
+        <button class="intensity-btn" onclick="selectIntensity(this,'弱')">🌬️<br>弱め</button>
+        <button class="intensity-btn selected" onclick="selectIntensity(this,'中')">💨<br>ふつう</button>
+        <button class="intensity-btn" onclick="selectIntensity(this,'強')">🌪️<br>強め</button>
+        <button class="intensity-btn" onclick="selectIntensity(this,'カスタム')">✨<br>カスタム</button>
+      </div>
+    </div>
+
+    <!-- Stress -->
+    <div class="record-card">
+      <div class="record-card-title">💆 ストレス緩和の具合</div>
+      <div class="stress-faces" id="stressBtns">
+        <button class="stress-btn" onclick="selectStress(this,'😣','とても緩和できなかった','1')">
+          <div class="face">😣</div><div class="face-label">全然<br>ダメ</div>
+        </button>
+        <button class="stress-btn" onclick="selectStress(this,'😕','あまり緩和できなかった','2')">
+          <div class="face">😕</div><div class="face-label">少し<br>ダメ</div>
+        </button>
+        <button class="stress-btn selected" onclick="selectStress(this,'😐','どちらとも言えない','3')">
+          <div class="face">😐</div><div class="face-label">ふつう</div>
+        </button>
+        <button class="stress-btn" onclick="selectStress(this,'😊','少し緩和できた','4')">
+          <div class="face">😊</div><div class="face-label">少し<br>良い</div>
+        </button>
+        <button class="stress-btn" onclick="selectStress(this,'😌','とても緩和できた','5')">
+          <div class="face">😌</div><div class="face-label">とても<br>良い！</div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Memo -->
+    <div class="record-card">
+      <div class="record-card-title">📝 メモ（任意）</div>
+      <textarea class="memo-input" id="memoInput" placeholder="今日の気分や気づきをメモしよう… 🌸"></textarea>
+    </div>
+
+    <button class="save-btn" onclick="saveRecord()">
+      <span>✨</span> 記録を保存する
+    </button>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 3: HISTORY ==================== -->
+<div id="screen3" class="screen">
+  <header class="app-header">
+    <div>
+      <div class="app-logo"><span>📊</span>かおりんぐ</div>
+      <div class="app-tagline">これまでの記録</div>
+    </div>
+    <div class="nav-btns">
+      <button class="nav-btn" onclick="goTo(1)">🗓 スケジュール</button>
+      <button class="nav-btn" onclick="goTo(2)">✏️ 記録する</button>
+    </div>
+  </header>
+  <div class="container">
+    <div class="section-title">📊 使用履歴 &amp; ストレス記録</div>
+    <div class="section-sub" id="historySubtitle">これまでの記録の統計です</div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">📅</div>
+        <div class="stat-val" id="statDays">0</div>
+        <div class="stat-name">記録した日数</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">😌</div>
+        <div class="stat-val" id="statAvg">—</div>
+        <div class="stat-name">平均緩和スコア</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🌸</div>
+        <div class="stat-val" id="statFav">—</div>
+        <div class="stat-name">よく使う香り</div>
+      </div>
+    </div>
+
+    <!-- Line chart -->
+    <div class="chart-card">
+      <div class="chart-title">📈 ストレス緩和スコアの推移</div>
+      <svg id="lineChart" class="svg-chart" height="160" viewBox="0 0 600 160"></svg>
+    </div>
+
+    <!-- Bar chart -->
+    <div class="chart-card">
+      <div class="chart-title">🌿 香り別使用割合（平均）</div>
+      <div id="barCharts"></div>
+    </div>
+
+    <!-- History list -->
+    <div class="chart-card">
+      <div class="chart-title">🗂 記録一覧</div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✨ 記録しました！</div>
+
+<script>
+// ===========================
+// STATE
+// ===========================
+let currentScreen = 1;
+let currentRecordDate = null;
+let currentYear, currentMonth;
+let selectedIntensity = '中';
+let selectedStress = { face:'😐', label:'どちらとも言えない', score:'3' };
+let records = JSON.parse(localStorage.getItem('kaoringu_records') || '{}');
+
+const today = new Date();
+currentYear  = today.getFullYear();
+currentMonth = today.getMonth();
+
+const SCENTS = [
+  { id:'lemon',      name:'レモン',    color:'#f7e04a', icon:'🍋' },
+  { id:'lavender',   name:'ラベンダー', color:'#b39ddb', icon:'💜' },
+  { id:'mint',       name:'ミント',    color:'#80deea', icon:'🌿' },
+  { id:'rose',       name:'ローズ',    color:'#ff8fab', icon:'🌹' },
+  { id:'eucalyptus', name:'ユーカリ',  color:'#66bb6a', icon:'🌲' },
+];
+
+// ===========================
+// DECORATIONS
+// ===========================
+function initDecos() {
+  const layer = document.getElementById('decoLayer');
+  const decos = ['🌸','🍋','🌿','💜','🌼','🌺','✨','🍃','🌷','💐'];
+  for (let i = 0; i < 18; i++) {
+    const d = document.createElement('div');
+    d.className = 'deco';
+    d.textContent = decos[Math.floor(Math.random() * decos.length)];
+    d.style.left   = Math.random() * 100 + '%';
+    d.style.top    = Math.random() * 100 + '%';
+    d.style.fontSize = (1.2 + Math.random() * 1.8) + 'rem';
+    d.style.animationDuration = (6 + Math.random() * 8) + 's';
+    d.style.animationDelay   = (Math.random() * 5) + 's';
+    d.style.animationDirection = Math.random() > 0.5 ? 'alternate' : 'alternate-reverse';
+    layer.appendChild(d);
+  }
+}
+
+// ===========================
+// NAVIGATION
+// ===========================
+function goTo(n) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen' + n).classList.add('active');
+  currentScreen = n;
+  if (n === 1) renderCalendar();
+  if (n === 3) renderHistory();
+  window.scrollTo(0, 0);
+}
+
+// ===========================
+// SCREEN 1 – CALENDAR
+// ===========================
+function renderCalendar() {
+  const months = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+  document.getElementById('monthLabel').textContent = `${currentYear}年 ${months[currentMonth]}`;
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = '';
+  const first = new Date(currentYear, currentMonth, 1).getDay();
+  const days  = new Date(currentYear, currentMonth + 1, 0).getDate();
+  for (let i = 0; i < first; i++) {
+    const blank = document.createElement('div');
+    blank.className = 'cal-day empty';
+    grid.appendChild(blank);
+  }
+  for (let d = 1; d <= days; d++) {
+    const cell = document.createElement('div');
+    const dateKey = `${currentYear}-${String(currentMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const dow = new Date(currentYear, currentMonth, d).getDay();
+    const isToday = (d === today.getDate() && currentMonth === today.getMonth() && currentYear === today.getFullYear());
+    const hasRec  = !!records[dateKey];
+    cell.className = 'cal-day' + (dow === 0 ? ' sunday' : '') + (isToday ? ' today' : '') + (hasRec ? ' has-record' : '');
+    cell.innerHTML = `<span>${d}</span>` + (hasRec ? '<span class="day-emoji">' + records[dateKey].stress?.face + '</span><div class="record-dot"></div>' : '');
+    cell.onclick = () => openRecord(dateKey);
+    grid.appendChild(cell);
+  }
+}
+
+function changeMonth(delta) {
+  currentMonth += delta;
+  if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+  if (currentMonth < 0)  { currentMonth = 11; currentYear--; }
+  renderCalendar();
+}
+
+// ===========================
+// SCREEN 2 – RECORD
+// ===========================
+function openRecord(dateKey) {
+  if (!dateKey) {
+    const t = today;
+    dateKey = `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
+  }
+  currentRecordDate = dateKey;
+  const parts = dateKey.split('-');
+  const d = new Date(parseInt(parts[0]), parseInt(parts[1])-1, parseInt(parts[2]));
+  const days = ['日','月','火','水','木','金','土'];
+  document.getElementById('recordDateLabel').textContent =
+    `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日（${days[d.getDay()]}）`;
+  // Load existing or defaults
+  const existing = records[dateKey];
+  if (existing) {
+    SCENTS.forEach(s => {
+      document.getElementById('sl-'+s.id).value = existing.scents?.[s.id] ?? 20;
+    });
+    selectIntensityByValue(existing.intensity || '中');
+    const stressMap = {
+      '1':{ face:'😣', label:'とても緩和できなかった', score:'1' },
+      '2':{ face:'😕', label:'あまり緩和できなかった', score:'2' },
+      '3':{ face:'😐', label:'どちらとも言えない',      score:'3' },
+      '4':{ face:'😊', label:'少し緩和できた',          score:'4' },
+      '5':{ face:'😌', label:'とても緩和できた',        score:'5' },
+    };
+    const sm = stressMap[existing.stress?.score || '3'];
+    const stressBtns = document.querySelectorAll('#stressBtns .stress-btn');
+    stressBtns.forEach(b => b.classList.remove('selected'));
+    stressBtns[parseInt(sm.score)-1].classList.add('selected');
+    selectedStress = sm;
+    document.getElementById('memoInput').value = existing.memo || '';
+  } else {
+    SCENTS.forEach((s,i) => {
+      document.getElementById('sl-'+s.id).value = [30,25,20,15,10][i];
+    });
+    selectIntensityByValue('中');
+    const stressBtns = document.querySelectorAll('#stressBtns .stress-btn');
+    stressBtns.forEach((b,i) => { b.classList.toggle('selected', i === 2); });
+    selectedStress = { face:'😐', label:'どちらとも言えない', score:'3' };
+    document.getElementById('memoInput').value = '';
+  }
+  updateScents();
+  goTo(2);
+}
+
+function updateScents() {
+  let total = 0;
+  const vals = {};
+  SCENTS.forEach(s => {
+    const v = parseInt(document.getElementById('sl-'+s.id).value);
+    vals[s.id] = v;
+    document.getElementById('sv-'+s.id).textContent = v;
+    total += v;
+  });
+  // ratio bar
+  const bar = document.getElementById('ratioBar');
+  if (total === 0) { bar.innerHTML = '<div style="width:100%;background:#ddd;height:100%;"></div>'; return; }
+  bar.innerHTML = SCENTS.map(s => {
+    const pct = (vals[s.id] / total * 100).toFixed(1);
+    return `<div class="ratio-seg" style="width:${pct}%;background:${s.color};"></div>`;
+  }).join('');
+}
+
+function selectIntensity(btn, val) {
+  document.querySelectorAll('#intensityBtns .intensity-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedIntensity = val;
+}
+function selectIntensityByValue(val) {
+  const btns = document.querySelectorAll('#intensityBtns .intensity-btn');
+  const map = { '弱':0, '中':1, '強':2, 'カスタム':3 };
+  btns.forEach(b => b.classList.remove('selected'));
+  if (map[val] !== undefined) btns[map[val]].classList.add('selected');
+  selectedIntensity = val;
+}
+
+function selectStress(btn, face, label, score) {
+  document.querySelectorAll('#stressBtns .stress-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedStress = { face, label, score };
+}
+
+function saveRecord() {
+  const scents = {};
+  SCENTS.forEach(s => { scents[s.id] = parseInt(document.getElementById('sl-'+s.id).value); });
+  records[currentRecordDate] = {
+    scents,
+    intensity: selectedIntensity,
+    stress: selectedStress,
+    memo: document.getElementById('memoInput').value,
+    savedAt: new Date().toISOString(),
+  };
+  localStorage.setItem('kaoringu_records', JSON.stringify(records));
+  showToast('✨ 記録しました！');
+  setTimeout(() => goTo(1), 900);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+// ===========================
+// SCREEN 3 – HISTORY
+// ===========================
+function renderHistory() {
+  const keys = Object.keys(records).sort().reverse();
+  const n = keys.length;
+
+  // Stats
+  document.getElementById('statDays').textContent = n;
+  if (n > 0) {
+    const scores = keys.map(k => parseInt(records[k].stress?.score || 3));
+    const avg = (scores.reduce((a,b)=>a+b,0) / scores.length).toFixed(1);
+    document.getElementById('statAvg').textContent = avg;
+    // Fav scent
+    const totals = {};
+    SCENTS.forEach(s => totals[s.id] = 0);
+    keys.forEach(k => {
+      const sc = records[k].scents || {};
+      SCENTS.forEach(s => { totals[s.id] += sc[s.id] || 0; });
+    });
+    const favId = Object.entries(totals).sort((a,b)=>b[1]-a[1])[0][0];
+    const favScent = SCENTS.find(s => s.id === favId);
+    document.getElementById('statFav').textContent = favScent?.icon || '—';
+  } else {
+    document.getElementById('statAvg').textContent = '—';
+    document.getElementById('statFav').textContent = '—';
+  }
+
+  // Line chart
+  renderLineChart(keys);
+  // Bar chart
+  renderBarChart(keys);
+  // List
+  renderList(keys);
+}
+
+function renderLineChart(keys) {
+  const svg = document.getElementById('lineChart');
+  if (keys.length < 2) {
+    svg.innerHTML = `<text x="50%" y="50%" text-anchor="middle" fill="#aac" font-family="Zen Maru Gothic" font-size="13">記録が2件以上になると表示されます 🌸</text>`;
+    return;
+  }
+  const W = 600, H = 140, pad = 40;
+  const sorted = [...keys].reverse();
+  const pts = sorted.map((k,i) => ({
+    x: pad + i * (W - pad*2) / (sorted.length - 1),
+    y: H - pad - (parseInt(records[k].stress?.score||3)-1) * (H-pad*2)/4,
+    score: parseInt(records[k].stress?.score||3),
+    date: k,
+  }));
+  const pathD = pts.map((p,i) => (i===0?'M':'L') + p.x + ',' + p.y).join(' ');
+  // area
+  const areaD = `M${pts[0].x},${H-pad} ` + pts.map(p=>`L${p.x},${p.y}`).join(' ') + ` L${pts[pts.length-1].x},${H-pad} Z`;
+  const colors = ['#ff6b6b','#ff9a5c','#ffd166','#a8d8a8','#74c0fc'];
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="lineGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#5b9bd5" stop-opacity="0.3"/>
+        <stop offset="100%" stop-color="#5b9bd5" stop-opacity="0.02"/>
+      </linearGradient>
+    </defs>
+    <!-- Y-axis labels -->
+    ${[1,2,3,4,5].map(v => `<text x="${pad-6}" y="${H-pad-(v-1)*(H-pad*2)/4+4}" text-anchor="end" font-size="10" fill="#8aa">${['😣','😕','😐','😊','😌'][v-1]}</text>`).join('')}
+    <!-- Grid lines -->
+    ${[1,2,3,4,5].map(v => `<line x1="${pad}" y1="${H-pad-(v-1)*(H-pad*2)/4}" x2="${W-pad}" y2="${H-pad-(v-1)*(H-pad*2)/4}" stroke="#cde" stroke-width="1" stroke-dasharray="4,4"/>`).join('')}
+    <!-- Area fill -->
+    <path d="${areaD}" fill="url(#lineGrad)"/>
+    <!-- Line -->
+    <path d="${pathD}" fill="none" stroke="#2e6eb5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <!-- Points -->
+    ${pts.map(p => `
+      <circle cx="${p.x}" cy="${p.y}" r="6" fill="white" stroke="#2e6eb5" stroke-width="2.5"/>
+      <circle cx="${p.x}" cy="${p.y}" r="3" fill="${colors[p.score-1]}"/>
+    `).join('')}
+    <!-- X-axis labels (show up to 6) -->
+    ${pts.filter((_,i)=>i%(Math.ceil(pts.length/6))===0||i===pts.length-1).map(p=>{
+      const parts=p.date.split('-');
+      return `<text x="${p.x}" y="${H-6}" text-anchor="middle" font-size="10" fill="#8aa">${parts[1]}/${parts[2]}</text>`;
+    }).join('')}
+  `;
+}
+
+function renderBarChart(keys) {
+  const cont = document.getElementById('barCharts');
+  if (keys.length === 0) { cont.innerHTML = '<div style="text-align:center;color:#aab;font-size:.85rem;padding:20px;">記録がありません 🌿</div>'; return; }
+  const totals = {};
+  SCENTS.forEach(s => totals[s.id] = 0);
+  keys.forEach(k => {
+    const sc = records[k].scents || {};
+    SCENTS.forEach(s => { totals[s.id] += sc[s.id] || 0; });
+  });
+  const grand = Object.values(totals).reduce((a,b)=>a+b,0) || 1;
+  cont.innerHTML = SCENTS.map(s => {
+    const pct = Math.round(totals[s.id] / grand * 100);
+    return `<div class="bar-group">
+      <div class="bar-label-row">
+        <span class="bar-icon">${s.icon}</span>
+        <span class="bar-name">${s.name}</span>
+        <span class="bar-pct">${pct}%</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${pct}%;background:${s.color};"></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderList(keys) {
+  const list = document.getElementById('historyList');
+  if (keys.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">🌸</div><p>まだ記録がありません。<br>スケジュールから日付を選んで<br>はじめての記録をつけてみましょう！</p></div>`;
+    return;
+  }
+  list.innerHTML = keys.map(k => {
+    const r = records[k];
+    const parts = k.split('-');
+    const sc = r.scents || {};
+    const total = Object.values(sc).reduce((a,b)=>a+b,0) || 1;
+    const tags = SCENTS.filter(s => sc[s.id] > 0)
+      .sort((a,b) => (sc[b.id]||0) - (sc[a.id]||0))
+      .slice(0,3)
+      .map(s => `<span class="scent-tag" style="background:${s.color}22;color:#333;border:1px solid ${s.color}88;">${s.icon} ${Math.round((sc[s.id]||0)/total*100)}%</span>`)
+      .join('');
+    return `<div class="history-item">
+      <div class="history-date-badge">
+        <div class="h-month">${parts[1]}月</div>
+        <div class="h-day">${parseInt(parts[2])}</div>
+      </div>
+      <div class="history-info">
+        <div class="history-scents">${tags}</div>
+        <div class="history-meta">
+          <span>💨 強度: ${r.intensity}</span>
+          <span class="stress-indicator">${r.stress?.face}</span>
+          <span>${r.stress?.label}</span>
+        </div>
+        ${r.memo ? `<div style="font-size:.75rem;color:#8aa;margin-top:4px;">📝 ${r.memo.slice(0,30)}${r.memo.length>30?'…':''}</div>` : ''}
+      </div>
+      <button onclick="openRecord('${k}')" style="background:none;border:1.5px solid var(--blue-soft);border-radius:8px;padding:6px 10px;font-size:.72rem;cursor:pointer;color:var(--blue-mid);font-family:'Zen Maru Gothic',sans-serif;white-space:nowrap;">編集</button>
+    </div>`;
+  }).join('');
+}
+
+// ===========================
+// INIT
+// ===========================
+initDecos();
+renderCalendar();
+updateScents();
+
+// PWA Service Worker 登録
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(() => console.log('SW registered'))
+      .catch(e => console.log('SW error', e));
+  });
+}
+</script>
+</body>
+</html>
